@@ -36,3 +36,4 @@ _*login*.txt
 .vscode/
 .DS_Store
 Thumbs.db
+.env*

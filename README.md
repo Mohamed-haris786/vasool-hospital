@@ -2,6 +2,8 @@
 
 A full-stack hospital appointment booking web app built with **Django** for Vasool Multi-Speciality Hospital. Patients can browse doctors and specialities, pick a real-time open 30-minute slot, book an appointment and get an instant confirmation ID. Front-desk staff manage visits from a dedicated reception desk, and administrators manage everything from a branded Jazzmin admin console.
 
+**Live site:** <https://vasool-hospital.vercel.app> — deployed on Vercel with a Neon PostgreSQL database (Singapore region).
+
 ![Vasool Hospital home page](screenshots/final-desktop-hero.png)
 
 ## Features
@@ -63,7 +65,9 @@ The suite covers models, utilities, slot generation and validation, booking form
 
 ## Deploy on Vercel
 
-The project is ready for Vercel's zero-configuration Django runtime (`manage.py` is auto-detected, static files are collected and served from the Vercel CDN).
+The app is live at <https://vasool-hospital.vercel.app>. It runs on Vercel's zero-configuration Django runtime (`manage.py` is auto-detected, static files are collected and served from the Vercel CDN) with a Neon PostgreSQL database provisioned from the Vercel Marketplace.
+
+To deploy it again or from scratch:
 
 1. Push the repository to GitHub and import it in Vercel (or run `vercel` from the project root).
 2. Add a Postgres database (Vercel Marketplace → Neon / Vercel Postgres) to the project so `DATABASE_URL` (or `POSTGRES_URL`) is available.
@@ -84,6 +88,8 @@ The project is ready for Vercel's zero-configuration Django runtime (`manage.py`
    ```
 
    This also seeds the specialities, doctors and admin login. (Migrations are intentionally not run inside the serverless function on every cold start.)
+
+To redeploy from the command line, run `vercel --prod` from the project root.
 
 ## Environment variables
 
