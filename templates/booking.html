@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book an appointment — Vasool Hospital{% endblock %}
+{% block meta_description %}Book a doctor appointment online at Vasool Hospital, Chennai. Choose a speciality, doctor, date and a free 30-minute slot. Instant confirmation ID.{% endblock %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/subpage_header.html" with active_page="book" %}
+
+<main id="main" class="page-main">
+  <!-- ============================== PAGE INTRO ============================== -->
+  <section class="page-hero">
+    <div class="container page-hero__inner">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'vasool_app:home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Book appointment</span>
+      </nav>
+      <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Online appointment booking</p>
+      <h1 class="page-hero__title">Book your visit in <em>under a minute.</em></h1>
+      <p class="page-hero__lead">
+        Pick a speciality and doctor, choose a convenient date and an open 30-minute slot.
+        You’ll get a confirmation ID instantly — your consultation fee is shown on the
+        confirmation page after booking.
+      </p>
+      <ul class="page-hero__trust">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg> Real-time slot availability</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> One patient per slot — never double-booked</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> Fee shown after confirmation</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== BOOKING LAYOUT ============================== -->
+  <section class="booking-section">
+    <div class="container booking-layout">
+      <form class="booking-card" id="bookingForm"
+            method="post" action="{% url 'vasool_app:book' %}"
+            data-slots-url="{% url 'vasool_app:slots' %}"
+            data-doctor="{{ selected_doctor.pk|default:'' }}"
+            data-date="{{ selected_date_value }}">
+        {% csrf_token %}
+
+        <div class="booking-card__head">
+          <div>
+            <p class="booking-card__kicker">Appointment request</p>
+            <h2 class="booking-card__title">Tell us who’s visiting</h2>
+          </div>
+          <span class="booking-card__step-count">4 quick steps</span>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="form-alert" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div>
+              {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if form.errors %}
+          <div class="form-alert" role="alert" id="formErrorSummary">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div>
+              <p><strong>Please check the highlighted fields below.</strong></p>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- STEP 1 · DOCTOR -->
+        <fieldset class="form-step" id="stepDoctor">
+          <legend class="form-step__legend">
+            <span class="form-step__num">1</span>
+            <span>
+              <span class="form-step__title">Choose a doctor</span>
+              <span class="form-step__sub">Filter by speciality, then pick your consultant.</span>
+            </span>
+          </legend>
+
+          <div class="bchips" role="group" aria-label="Filter doctors by speciality">
+            <button type="button"
+                    class="bchip{% if selected_speciality == '' %} is-active{% endif %}"
+                    data-speciality-filter="all"
+                    aria-pressed="{% if selected_speciality == '' %}true{% else %}false{% endif %}">
+              All specialities
+            </button>
+            {% for item in specialities %}
+              <button type="button"
+                      class="bchip{% if selected_speciality == item.slug %} is-active{% endif %}"
+                      data-speciality-filter="{{ item.slug }}"
+                      aria-pressed="{% if selected_speciality == item.slug %}true{% else %}false{% endif %}">
+                {{ item.filter_label }}
+              </button>
+            {% endfor %}
+          </div>
+
+          <div class="doctor-picker" id="doctorPicker" role="radiogroup" aria-label="Doctors">
+            {% for doctor in doctors %}
+              <label class="doctor-option"
+                     data-speciality="{{ doctor.speciality.slug }}"
+                     data-name="{{ doctor.name }}"
+                     data-days="{{ doctor.days_label }}"
+                     data-hours="{{ doctor.hours_label }}">
+                <input type="radio" name="doctor" value="{{ doctor.pk }}"
+                       {% if form.doctor.value|stringformat:"s" == doctor.pk|stringformat:"s" %}checked{% endif %}>
+                <span class="doctor-option__body">
+                  <img class="doctor-option__photo" src="{{ doctor.image_url }}" alt="" width="56" height="56" loading="lazy">
+                  <span class="doctor-option__info">
+                    <strong>{{ doctor.name }}</strong>
+                    <small>{{ doctor.speciality.name }} · {{ doctor.experience }}</small>
+                    <span class="doctor-option__meta">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      {{ doctor.days_label }} · {{ doctor.hours_label }}
+                    </span>
+                  </span>
+                  <span class="doctor-option__tick" aria-hidden="true">
+                    <svg class="icon"><use href="#i-check"></use></svg>
+                  </span>
+                </span>
+              </label>
+            {% empty %}
+              <p class="field-hint">No doctors are available for online booking right now. Please call the hospital.</p>
+            {% endfor %}
+          </div>
+          <p class="field-hint" id="doctorEmptyHint" hidden>No doctors in this speciality right now — try “All specialities”.</p>
+          <p class="field-error" id="doctorError" {% if not form.doctor.errors %}hidden{% endif %}>
+            {% if form.doctor.errors %}{{ form.doctor.errors.0 }}{% endif %}
+          </p>
+        </fieldset>
+
+        <!-- STEP 2 · DATE -->
+        <fieldset class="form-step" id="stepDate">
+          <legend class="form-step__legend">
+            <span class="form-step__num">2</span>
+            <span>
+              <span class="form-step__title">Pick a date</span>
+              <span class="form-step__sub">Bookings open up to 60 days in advance.</span>
+            </span>
+          </legend>
+
+          <div class="date-row">
+            <div class="field field--date">
+              <label class="field__label" for="bookingDate">Preferred date</label>
+              <div class="input-shell {% if form.date.errors %}is-invalid{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <input type="date" id="bookingDate" name="date"
+                       value="{{ selected_date_value }}"
+                       min="{{ today_iso }}" max="{{ max_date_iso }}"
+                       required
+                       {% if form.date.errors %}aria-invalid="true" aria-describedby="dateError"{% endif %}>
+              </div>
+              {% if form.date.errors %}
+                <p class="field-error" id="dateError">{{ form.date.errors.0 }}</p>
+              {% endif %}
+            </div>
+            <p class="date-hint" id="dateHint" aria-live="polite">
+              {% if selected_doctor %}
+                {{ selected_doctor.name }} consults {{ selected_doctor.days_label }} · {{ selected_doctor.hours_label }}.
+              {% else %}
+                Choose a doctor first and we’ll show their consulting days.
+              {% endif %}
+            </p>
+          </div>
+        </fieldset>
+
+        <!-- STEP 3 · SLOT -->
+        <fieldset class="form-step" id="stepSlot">
+          <legend class="form-step__legend">
+            <span class="form-step__num">3</span>
+            <span>
+              <span class="form-step__title">Choose a time slot</span>
+              <span class="form-step__sub">Each slot is 30 minutes. Only open slots are shown.</span>
+            </span>
+          </legend>
+
+          <div class="slot-panel" id="slotPanel" aria-live="polite">
+            {% if slot_groups %}
+              {% for group in slot_groups %}
+                <div class="slot-group">
+                  <h3 class="slot-group__title">{{ group.name }}</h3>
+                  <div class="slot-group__chips">
+                    {% for slot in group.slots %}
+                      <label class="slot-chip">
+                        <input type="radio" name="slot_time" value="{{ slot.value }}"
+                               {% if selected_slot == slot.value %}checked{% endif %}>
+                        <span>{{ slot.label }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="slot-empty">
+                <span class="slot-empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                <p>{{ slot_message }}</p>
+              </div>
+            {% endif %}
+          </div>
+          <p class="field-error" id="slotError" {% if not form.slot_time.errors %}hidden{% endif %}>
+            {% if form.slot_time.errors %}{{ form.slot_time.errors.0 }}{% endif %}
+          </p>
+          <noscript>
+            <p class="field-hint">Live slot updates need JavaScript. Pick a doctor and date, submit once, and the available slots will load here.</p>
+          </noscript>
+        </fieldset>
+
+        <!-- STEP 4 · PATIENT DETAILS -->
+        <fieldset class="form-step" id="stepPatient">
+          <legend class="form-step__legend">
+            <span class="form-step__num">4</span>
+            <span>
+              <span class="form-step__title">Patient details</span>
+              <span class="form-step__sub">We’ll use these only to confirm and manage this visit.</span>
+            </span>
+          </legend>
+
+          <div class="form-grid">
+            <div class="field field--wide">
+              <label class="field__label" for="{{ form.patient_name.id_for_label }}">Patient’s full name</label>
+              <div class="input-shell {% if form.patient_name.errors %}is-invalid{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                <input type="text" id="{{ form.patient_name.id_for_label }}" name="patient_name"
+                       value="{{ form.patient_name.value|default_if_none:'' }}"
+                       placeholder="e.g. Karthik Raman" maxlength="120" autocomplete="name" required
+                       {% if form.patient_name.errors %}aria-invalid="true" aria-describedby="nameError"{% endif %}>
+              </div>
+              {% if form.patient_name.errors %}<p class="field-error" id="nameError">{{ form.patient_name.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="{{ form.patient_age.id_for_label }}">Age</label>
+              <div class="input-shell {% if form.patient_age.errors %}is-invalid{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <input type="number" id="{{ form.patient_age.id_for_label }}" name="patient_age"
+                       value="{{ form.patient_age.value|default_if_none:'' }}"
+                       placeholder="e.g. 32" min="0" max="120" inputmode="numeric" required
+                       {% if form.patient_age.errors %}aria-invalid="true" aria-describedby="ageError"{% endif %}>
+              </div>
+              {% if form.patient_age.errors %}<p class="field-error" id="ageError">{{ form.patient_age.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="{{ form.patient_phone.id_for_label }}">Mobile number</label>
+              <div class="input-shell input-shell--phone {% if form.patient_phone.errors %}is-invalid{% endif %}">
+                <span class="input-shell__prefix">+91</span>
+                <input type="tel" id="{{ form.patient_phone.id_for_label }}" name="patient_phone"
+                       value="{{ form.patient_phone.value|default_if_none:'' }}"
+                       placeholder="98765 43210" maxlength="16" autocomplete="tel" inputmode="tel" required
+                       {% if form.patient_phone.errors %}aria-invalid="true" aria-describedby="phoneError phoneHelp"{% endif %}>
+              </div>
+              {% if form.patient_phone.errors %}
+                <p class="field-error" id="phoneError">{{ form.patient_phone.errors.0 }}</p>
+              {% else %}
+                <p class="field-hint" id="phoneHelp">10-digit Indian mobile number.</p>
+              {% endif %}
+            </div>
+
+            <div class="field field--wide">
+              <span class="field__label" id="genderLabel">Gender</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="genderLabel">
+                {% for value, label in gender_choices %}
+                  <label class="segmented__option">
+                    <input type="radio" name="patient_gender" value="{{ value }}"
+                           {% if form.patient_gender.value == value %}checked{% endif %} required>
+                    <span>{{ label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% if form.patient_gender.errors %}<p class="field-error">{{ form.patient_gender.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="field field--wide">
+              <label class="field__label" for="{{ form.reason.id_for_label }}">Reason for the visit</label>
+              <div class="input-shell input-shell--textarea {% if form.reason.errors %}is-invalid{% endif %}">
+                <textarea id="{{ form.reason.id_for_label }}" name="reason" rows="3" maxlength="500"
+                          placeholder="Briefly describe the symptoms or reason for the visit" required
+                          {% if form.reason.errors %}aria-invalid="true" aria-describedby="reasonError"{% endif %}>{{ form.reason.value|default_if_none:'' }}</textarea>
+              </div>
+              {% if form.reason.errors %}<p class="field-error" id="reasonError">{{ form.reason.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="booking-submit">
+          <p class="booking-submit__note">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            Your consultation fee will be shown on the confirmation page after you book.
+          </p>
+          <button class="btn btn--primary btn--lg booking-submit__btn" type="submit" id="bookingSubmit">
+            <span class="booking-submit__label">Confirm appointment</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- ASIDE -->
+      <aside class="booking-aside" aria-label="Booking help">
+        <div class="aside-card">
+          <h2 class="aside-card__title">How booking works</h2>
+          <ol class="steps-list">
+            <li>
+              <span class="steps-list__num">1</span>
+              <div><strong>Pick doctor &amp; date</strong><small>Choose a speciality, doctor and a date that suits you.</small></div>
+            </li>
+            <li>
+              <span class="steps-list__num">2</span>
+              <div><strong>Choose a free slot</strong><small>Open 30-minute slots update live for that doctor.</small></div>
+            </li>
+            <li>
+              <span class="steps-list__num">3</span>
+              <div><strong>Get your confirmation ID</strong><small>Show the ID at the desk — the fee is on your confirmation.</small></div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="aside-card aside-card--privacy">
+          <span class="aside-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+          <div>
+            <h2 class="aside-card__title">Your slot is held the moment you book</h2>
+            <p class="aside-card__text">
+              Two patients can never hold the same doctor, date and time. If a slot is taken
+              while you are filling the form, we’ll ask you to pick another open slot.
+            </p>
+          </div>
+        </div>
+
+        <div class="aside-card aside-card--help">
+          <h2 class="aside-card__title">Need help booking?</h2>
+          <p class="aside-card__text">Our front desk is happy to book the appointment for you, 24×7.</p>
+          <a class="aside-card__call" href="tel:+919876543210">
+            <span class="header__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+            <span><small>Emergency &amp; appointments</small><strong>+91 98765 43210</strong></span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+{% include "partials/subpage_footer.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/booking.js' %}" defer></script>
+{% endblock %}

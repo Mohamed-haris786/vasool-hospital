@@ -1,0 +1,79 @@
+{% load static %}
+<!-- ============================== FOOTER ============================== -->
+<footer class="site-footer site-footer--sub">
+  <div class="container">
+    <div class="footer__main">
+      <div class="footer__brand">
+        <a class="brand brand--light" href="{% url 'vasool_app:home' %}" aria-label="Vasool Hospital — home">
+          <span class="brand__tile">
+            <img src="{% static 'images/logo-mark.png' %}" alt="" width="44" height="44">
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Vasool</span>
+            <span class="brand__sub">Multi-Speciality Hospital</span>
+          </span>
+        </a>
+        <p class="footer__about">
+          World-class care. Namma-ooru warmth. A multi-speciality hospital in
+          the heart of Chennai, caring for families since 1998.
+        </p>
+        <a class="footer__emergency" href="tel:+919876543210">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          24×7 Emergency · +91 98765 43210
+        </a>
+      </div>
+
+      <nav class="footer__col" aria-label="Quick links">
+        <h3>Quick links</h3>
+        <ul class="footer__links">
+          <li><a href="{% url 'vasool_app:home' %}">Home</a></li>
+          <li><a href="{% url 'vasool_app:home' %}#specialties">Specialities</a></li>
+          <li><a href="{% url 'vasool_app:home' %}#doctors">Our doctors</a></li>
+          <li><a href="{% url 'vasool_app:book' %}">Book appointment</a></li>
+          <li><a href="{% url 'vasool_app:reception' %}">Reception desk</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer__col" aria-label="Specialities">
+        <h3>Specialities</h3>
+        <ul class="footer__links">
+          {% for item in specialties %}
+            <li><a href="{% url 'vasool_app:book' %}?speciality={{ item.slug }}">{{ item.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+
+      <div class="footer__col">
+        <h3>Reach us</h3>
+        <ul class="footer__contact">
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+            <span>12, Habibullah Road, T. Nagar,<br>Chennai – 600017</span>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            <a href="tel:+919876543210">+91 98765 43210</a>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+            <a href="mailto:care@vasoolhospital.in">care@vasoolhospital.in</a>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <span>OPD: Mon – Sat, 8 AM – 9 PM<br>Emergency: open 24×7</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© 2026 Vasool Hospital. All rights reserved.</p>
+      <p class="footer__note">Demo project for academic assessment — doctor profiles and contact details are sample data. <a href="{% url 'vasool_app:reception' %}">Reception desk</a> · <a href="{% url 'admin:index' %}">Admin</a></p>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

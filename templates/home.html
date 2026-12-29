@@ -1,0 +1,671 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="preload" as="image" href="{% static 'images/doctors/dr-maran-hero.webp' %}" type="image/webp">
+{% endblock %}
+
+{% block content %}
+<!-- ============================== TOP BAR ============================== -->
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__note">
+      <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+      NABH Accredited <span class="topbar__sep">·</span> Multi-Speciality Hospital
+    </p>
+    <div class="topbar__meta">
+      <span class="topbar__hours">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        OPD: Mon – Sat · 8:00 AM – 9:00 PM
+      </span>
+      <a class="topbar__emergency" href="tel:+919876543210">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        24×7 Emergency: +91 98765 43210
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== HEADER ============================== -->
+<header class="site-header" id="siteHeader">
+  <div class="container header__inner">
+    <a class="brand" href="#home" aria-label="Vasool Hospital — home">
+      <img class="brand__mark" src="{% static 'images/logo-mark.png' %}" alt="" width="52" height="52">
+      <span class="brand__text">
+        <span class="brand__name">Vasool</span>
+        <span class="brand__sub">Multi-Speciality Hospital</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="primaryNav" aria-label="Primary navigation">
+      <a class="nav-link is-active" href="#home">Home</a>
+      <a class="nav-link" href="#specialties">Specialities</a>
+      <a class="nav-link" href="#doctors">Doctors</a>
+      <a class="nav-link" href="#why-us">Why Vasool</a>
+      <a class="nav-link" href="#stories">Stories</a>
+      <a class="nav-link" href="#contact">Contact</a>
+      <div class="main-nav__mobile">
+        <a class="main-nav__call" href="tel:+919876543210">
+          <span class="main-nav__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+          <span><small>Emergency · 24×7</small><strong>+91 98765 43210</strong></span>
+        </a>
+        <a class="btn btn--primary" href="{% url 'vasool_app:book' %}">
+          Book an appointment <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        <p class="main-nav__hours"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> OPD: Mon – Sat, 8:00 AM – 9:00 PM</p>
+      </div>
+    </nav>
+
+    <div class="header__actions">
+      <a class="header__call" href="tel:+919876543210" aria-label="Emergency — call +91 98765 43210">
+        <span class="header__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+        <span class="header__call-text">
+          <small>Emergency</small>
+          <strong>+91 98765 43210</strong>
+        </span>
+      </a>
+      <a class="btn btn--ghost btn--sm header__book" href="{% url 'vasool_app:book' %}">
+        <span class="header__book-long">Book appointment</span>
+        <span class="header__book-short">Book</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-controls="primaryNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" aria-hidden="true"></div>
+
+<main id="main">
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" id="home">
+    <div class="hero__decor" aria-hidden="true">
+      <span class="plus plus--1"></span>
+      <span class="plus plus--2"></span>
+      <span class="plus plus--3"></span>
+      <span class="hero__dots"></span>
+      <svg class="hero__ecg" viewBox="0 0 620 120" preserveAspectRatio="none">
+        <path d="M0 64h142l24-40 30 82 26-68 20 26h378" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <p class="eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Chennai's trusted multi-speciality hospital
+        </p>
+        <h1 class="hero__title">
+          World-class care.<br>
+          <em>Namma-ooru</em> warmth.
+        </h1>
+        <p class="hero__lead">
+          From a quick consultation to advanced surgery, Vasool Hospital brings
+          40+ specialists, modern diagnostics and 24×7 emergency care under one
+          roof — with appointments you can book online in under a minute.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="{% url 'vasool_app:book' %}">
+            Book an Appointment
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </a>
+          <a class="btn btn--ghost btn--lg" href="#doctors">
+            <span class="btn__icon-circle"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg></span>
+            Meet our doctors
+          </a>
+        </div>
+        <div class="hero__trust">
+          <div class="avatar-stack" aria-hidden="true">
+            {% for doc in doctors|slice:":4" %}
+              <img src="{% static doc.image %}" alt="" width="44" height="44">
+            {% endfor %}
+            <span class="avatar-stack__more">40+</span>
+          </div>
+          <div class="hero__proof">
+            <div class="stars" aria-label="Rated 4.9 out of 5">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              <span>4.9/5</span>
+            </div>
+            <p>Loved by <strong>50,000+</strong> patients &amp; families</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <span class="hero__halo" aria-hidden="true"></span>
+        <span class="hero__ring" aria-hidden="true"></span>
+        <div class="hero-photo">
+          <img src="{% static 'images/doctors/dr-maran-hero.webp' %}"
+               alt="Dr. Maran, Senior Consultant in Interventional Cardiology at Vasool Hospital"
+               width="960" height="960" fetchpriority="high">
+        </div>
+        <div class="hero-ribbon">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          NABH Accredited Care
+        </div>
+        <div class="float-card float-card--slot">
+          <span class="float-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar-check"></use></svg></span>
+          <div>
+            <small>Next available slot</small>
+            <strong>{{ featured_doctor.next_available }}</strong>
+          </div>
+        </div>
+        <div class="float-card float-card--doctor">
+          <span class="float-card__status" aria-hidden="true"></span>
+          <div class="float-card__who">
+            <strong>{{ featured_doctor.name }}</strong>
+            <small>{{ featured_doctor.speciality.name }} · {{ featured_doctor.experience }}</small>
+          </div>
+          <span class="float-card__rating">
+            <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>{{ featured_doctor.rating }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== QUICK APPOINTMENT ============================== -->
+  <section class="quickbook-wrap" aria-label="Quick appointment finder">
+    <div class="container">
+      <form class="quickbook" id="quickBookForm" method="get" action="{% url 'vasool_app:book' %}" novalidate>
+        <span class="quickbook__tag">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar-check"></use></svg>
+          Quick appointment
+        </span>
+
+        <label class="field" for="qbSpecialty">
+          <span class="field__label">Speciality</span>
+          <span class="field__control">
+            <svg class="icon field__lead-icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg>
+            <select id="qbSpecialty" name="specialty">
+              <option value="all">All specialities</option>
+              {% for item in specialties %}
+                <option value="{{ item.slug }}">{{ item.name }}</option>
+              {% endfor %}
+            </select>
+            <svg class="icon field__chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </span>
+        </label>
+
+        <label class="field" for="qbDoctor">
+          <span class="field__label">Doctor</span>
+          <span class="field__control">
+            <svg class="icon field__lead-icon" aria-hidden="true"><use href="#i-user-doctor"></use></svg>
+            <select id="qbDoctor" name="doctor">
+              <option value="all">Any available doctor</option>
+              {% for doctor in doctors %}
+                <option value="{{ doctor.slug }}" data-specialty="{{ doctor.speciality.slug }}">{{ doctor.name }} · {{ doctor.speciality.name }}</option>
+              {% endfor %}
+            </select>
+            <svg class="icon field__chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </span>
+        </label>
+
+        <label class="field" for="qbDate">
+          <span class="field__label">Preferred date</span>
+          <span class="field__control">
+            <svg class="icon field__lead-icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            <input type="date" id="qbDate" name="date" min="{{ today_iso }}" max="{{ max_date_iso }}">
+          </span>
+        </label>
+
+        <button class="btn btn--primary quickbook__submit" type="submit">
+          Check availability
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================== STATS ============================== -->
+  <section class="stats" aria-label="Vasool Hospital at a glance">
+    <div class="container">
+      <div class="stats__grid">
+        <div class="stat">
+          <span class="stat__num" data-count="25" data-suffix="+">25+</span>
+          <span class="stat__label">Years of trusted care</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num" data-count="40" data-suffix="+">40+</span>
+          <span class="stat__label">Expert doctors</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num" data-count="50" data-suffix="k+">50k+</span>
+          <span class="stat__label">Happy patients</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num stat__num--static">24/7</span>
+          <span class="stat__label">Emergency &amp; ambulance</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SPECIALITIES ============================== -->
+  <section class="section specialties" id="specialties">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__main">
+          <p class="eyebrow">Centres of care</p>
+          <h2 class="section-title">Every speciality under <em>one roof.</em></h2>
+        </div>
+        <p class="section-lead">
+          From everyday check-ups to advanced procedures, our specialists work
+          as one team — so you get the right diagnosis and a clear plan, faster.
+        </p>
+      </div>
+
+      <div class="specialty-grid">
+        {% for item in specialties %}
+          <article class="specialty-card reveal" style="--reveal-delay: {{ forloop.counter0 }};">
+            <div class="specialty-card__top">
+              <span class="specialty-card__icon">
+                <svg class="icon" aria-hidden="true"><use href="#i-{{ item.icon }}"></use></svg>
+              </span>
+              <span class="specialty-card__count">{{ item.doctor_count }} specialist{{ item.doctor_count|pluralize }}</span>
+            </div>
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.blurb }}</p>
+            {% if item.lead_doctor %}
+              <a class="specialty-card__link js-specialty-link" href="#doctors" data-specialty="{{ item.slug }}">
+                Meet {{ item.lead_doctor.name }}
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      <p class="specialties__note">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        Not sure which specialist you need? Call our care desk at
+        <a href="tel:+919876543210">+91 98765 43210</a> and we'll guide you.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== DOCTORS ============================== -->
+  <section class="section doctors" id="doctors">
+    <div class="container">
+      <div class="section-head section-head--light">
+        <div class="section-head__main">
+          <p class="eyebrow eyebrow--light">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Meet your specialists
+          </p>
+          <h2 class="section-title">Doctors who <em>listen</em> first.</h2>
+        </div>
+        <p class="section-lead">
+          Experienced, empathetic and genuinely invested in your recovery.
+          Filter by speciality to find the right expert for you.
+        </p>
+      </div>
+
+      <div class="doctor-toolbar">
+        <div class="filter-chips" role="group" aria-label="Filter doctors by speciality">
+          <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">
+            All doctors <span class="chip__count">{{ doctors|length }}</span>
+          </button>
+          {% for item in specialties %}
+            <button class="chip" type="button" data-filter="{{ item.slug }}" aria-pressed="false">
+              {{ item.filter_label }}
+            </button>
+          {% endfor %}
+        </div>
+        <p class="doctor-count" id="doctorCount" aria-live="polite">Showing {{ doctors|length }} of {{ doctors|length }} doctors</p>
+      </div>
+
+      <div class="doctor-grid" id="doctorGrid">
+        {% for doctor in doctors %}
+          <article class="doctor-card reveal"
+                   data-specialty="{{ doctor.speciality.slug }}"
+                   data-doctor="{{ doctor.slug }}"
+                   data-days="{{ doctor.days_label }}"
+                   style="--reveal-delay: {{ forloop.counter0 }};">
+            <div class="doctor-card__media">
+              <img src="{% static doctor.image %}"
+                   alt="Portrait of {{ doctor.name }}, {{ doctor.role }} at Vasool Hospital"
+                   width="720" height="600" loading="lazy" decoding="async">
+              <span class="doctor-card__spec">{{ doctor.speciality.name }}</span>
+              <span class="doctor-card__rating">
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                {{ doctor.rating }} <small>({{ doctor.reviews }})</small>
+              </span>
+              <span class="doctor-card__next">
+                <span class="doctor-card__next-dot" aria-hidden="true"></span>
+                Next: {{ doctor.next_available }}
+              </span>
+            </div>
+            <div class="doctor-card__body">
+              <div class="doctor-card__head">
+                <div>
+                  <h3 class="doctor-card__name">{{ doctor.name }}</h3>
+                  <p class="doctor-card__role">{{ doctor.role }}</p>
+                </div>
+                <span class="doctor-card__exp">
+                  <strong>{{ doctor.experience }}</strong>
+                  <small>exp.</small>
+                </span>
+              </div>
+              <p class="doctor-card__qual">{{ doctor.qualifications }}</p>
+
+              <div class="doctor-card__meta">
+                <div class="meta-row">
+                  <span class="meta-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+                  <div>
+                    <small>Available days</small>
+                    <strong>{{ doctor.days_label }}</strong>
+                  </div>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-row__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                  <div>
+                    <small>Consulting hours</small>
+                    <strong>{{ doctor.hours_label }}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="doctor-card__foot">
+                <p class="doctor-card__fee-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                  Fee shared after booking
+                </p>
+                <a class="btn btn--primary doctor-card__book" href="{% url 'vasool_app:book' %}?doctor={{ doctor.slug }}"
+                   aria-label="Book an appointment with {{ doctor.name }}">
+                  Book Appointment
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="doctor-empty" id="doctorEmpty" hidden>
+        <p>No doctors match this speciality right now.</p>
+        <button class="btn btn--lime btn--sm js-filter-reset" type="button">Show all doctors</button>
+      </div>
+
+      <div class="doctors__foot">
+        <p>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          Can't find the right specialist? Our care team will help you choose.
+        </p>
+        <a class="doctors__call" href="tel:+919876543210">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+          +91 98765 43210
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== WHY VASOOL ============================== -->
+  <section class="section why" id="why-us">
+    <div class="container why__grid">
+      <div class="why__content">
+        <p class="eyebrow">Why families choose Vasool</p>
+        <h2 class="section-title">Care that goes <em>beyond</em> the prescription.</h2>
+        <p class="why__lead">
+          For over 25 years, families across Chennai have trusted us for honest
+          advice, advanced treatment and the kind of comfort that makes a
+          hospital feel a little less scary.
+        </p>
+
+        <div class="why-features">
+          <article class="why-feature reveal" style="--reveal-delay: 0;">
+            <span class="why-feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+            <div>
+              <h3>Safety first, always</h3>
+              <p>NABH-accredited protocols and transparent billing on every visit.</p>
+            </div>
+          </article>
+          <article class="why-feature reveal" style="--reveal-delay: 1;">
+            <span class="why-feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
+            <div>
+              <h3>Same-day diagnostics</h3>
+              <p>Lab, imaging and reports under one roof — often within hours.</p>
+            </div>
+          </article>
+          <article class="why-feature reveal" style="--reveal-delay: 2;">
+            <span class="why-feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span>
+            <div>
+              <h3>Cashless insurance</h3>
+              <p>Tie-ups with 30+ insurers and a dedicated TPA help desk.</p>
+            </div>
+          </article>
+          <article class="why-feature reveal" style="--reveal-delay: 3;">
+            <span class="why-feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></span>
+            <div>
+              <h3>Care in your language</h3>
+              <p>Our team speaks Tamil, English, Hindi and Malayalam.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <aside class="emergency-card reveal" aria-label="24 by 7 emergency care">
+        <div class="emergency-card__top">
+          <span class="emergency-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-siren"></use></svg></span>
+          <span class="emergency-card__tag"><span class="pulse-dot" aria-hidden="true"></span> Emergency &amp; Urgent Care</span>
+        </div>
+        <div class="emergency-card__body">
+          <h3>When every minute matters, <em>we're already ready.</em></h3>
+          <p>
+            Our emergency team, ICU and ambulance services run round the clock —
+            no appointment needed, no waiting for paperwork.
+          </p>
+          <div class="emergency-card__stats">
+            <div><strong>&lt; 10 min</strong><small>Triage time</small></div>
+            <div><strong>04</strong><small>Ambulances on call</small></div>
+            <div><strong>24×7</strong><small>ICU &amp; trauma desk</small></div>
+          </div>
+        </div>
+        <div class="emergency-card__actions">
+          <a class="btn btn--lime" href="tel:+919876543210">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            Call emergency now
+          </a>
+          <a class="btn btn--outline-light" href="#contact">
+            Visit us
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================== PATIENT STORIES ============================== -->
+  <section class="section stories" id="stories">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__main">
+          <p class="eyebrow">Patient stories</p>
+          <h2 class="section-title">Care they <em>talk about.</em></h2>
+        </div>
+        <div class="stories__summary">
+          <div class="stars" aria-hidden="true">
+            <svg class="icon"><use href="#i-star"></use></svg>
+            <svg class="icon"><use href="#i-star"></use></svg>
+            <svg class="icon"><use href="#i-star"></use></svg>
+            <svg class="icon"><use href="#i-star"></use></svg>
+            <svg class="icon"><use href="#i-star"></use></svg>
+          </div>
+          <p><strong>4.9 out of 5</strong> from 2,400+ verified patient reviews</p>
+        </div>
+      </div>
+
+      <div class="stories__grid">
+        {% for story in stories %}
+          <article class="story-card{% if story.featured %} story-card--featured{% endif %} reveal" style="--reveal-delay: {{ forloop.counter0 }};">
+            <div class="story-card__top">
+              <span class="story-card__quote" aria-hidden="true">“</span>
+              <div class="stars stars--sm" aria-label="5 out of 5 stars">
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+              </div>
+            </div>
+            <blockquote>{{ story.quote }}</blockquote>
+            <footer class="story-card__author">
+              <span class="story-card__avatar" aria-hidden="true">{{ story.initials }}</span>
+              <div class="story-card__who">
+                <strong>{{ story.name }}</strong>
+                <small>{{ story.meta }}</small>
+              </div>
+              <span class="story-card__verified">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+                Verified
+              </span>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== VISIT / CTA ============================== -->
+  <section class="section visit" id="contact">
+    <div class="container">
+      <div class="cta-panel reveal">
+        <div class="cta-panel__copy">
+          <p class="eyebrow eyebrow--light">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Your health, on your schedule
+          </p>
+          <h2>Feeling better starts with <em>one click.</em></h2>
+          <p class="cta-panel__lead">
+            Choose your doctor, pick a time that suits you, and walk in with
+            confidence. Our care team is here six days a week — and our
+            emergency desk never sleeps.
+          </p>
+          <div class="cta-panel__actions">
+            <a class="btn btn--lime btn--lg" href="{% url 'vasool_app:book' %}">
+              Book an appointment
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn--outline-light btn--lg" href="tel:+919876543210">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+              24×7 Emergency
+            </a>
+          </div>
+        </div>
+
+        <div class="cta-info">
+          <div class="cta-info__card">
+            <span class="cta-info__icon"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg></span>
+            <div>
+              <small>Visit us</small>
+              <strong>12, Habibullah Road, T. Nagar,<br>Chennai – 600017</strong>
+            </div>
+          </div>
+          <div class="cta-info__card">
+            <span class="cta-info__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+            <div>
+              <small>OPD hours</small>
+              <strong>Mon – Sat: 8:00 AM – 9:00 PM<br>Sunday: 9:00 AM – 1:00 PM</strong>
+            </div>
+          </div>
+          <div class="cta-info__card">
+            <span class="cta-info__icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+            <div>
+              <small>Appointments &amp; enquiries</small>
+              <strong>
+                <a href="tel:+919876543210">+91 98765 43210</a> ·
+                <a href="mailto:care@vasoolhospital.in">care@vasoolhospital.in</a>
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__main">
+      <div class="footer__brand">
+        <a class="brand brand--light" href="#home" aria-label="Vasool Hospital — home">
+          <span class="brand__tile">
+            <img src="{% static 'images/logo-mark.png' %}" alt="" width="44" height="44">
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Vasool</span>
+            <span class="brand__sub">Multi-Speciality Hospital</span>
+          </span>
+        </a>
+        <p class="footer__about">
+          World-class care. Namma-ooru warmth. A multi-speciality hospital in
+          the heart of Chennai, caring for families since 1998.
+        </p>
+        <a class="footer__emergency" href="tel:+919876543210">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          24×7 Emergency · +91 98765 43210
+        </a>
+      </div>
+
+      <nav class="footer__col" aria-label="Quick links">
+        <h3>Quick links</h3>
+        <ul class="footer__links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#specialties">Specialities</a></li>
+          <li><a href="#doctors">Our doctors</a></li>
+          <li><a href="#why-us">Why Vasool</a></li>
+          <li><a href="#stories">Patient stories</a></li>
+          <li><a href="#contact">Contact &amp; visit</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer__col" aria-label="Specialities">
+        <h3>Specialities</h3>
+        <ul class="footer__links">
+          {% for item in specialties %}
+            <li><a class="js-specialty-link" href="#doctors" data-specialty="{{ item.slug }}">{{ item.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+
+      <div class="footer__col">
+        <h3>Reach us</h3>
+        <ul class="footer__contact">
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+            <span>12, Habibullah Road, T. Nagar,<br>Chennai – 600017</span>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            <a href="tel:+919876543210">+91 98765 43210</a>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+            <a href="mailto:care@vasoolhospital.in">care@vasoolhospital.in</a>
+          </li>
+          <li>
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <span>OPD: Mon – Sat, 8 AM – 9 PM<br>Emergency: open 24×7</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© 2026 Vasool Hospital. All rights reserved.</p>
+      <p class="footer__note">Demo project for academic assessment — doctor profiles and contact details are sample data. <a href="{% url 'vasool_app:reception' %}">Reception desk</a> · <a href="{% url 'admin:index' %}">Admin</a></p>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}

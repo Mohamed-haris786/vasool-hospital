@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "vasool_hosp/wsgi.py": {
+      "excludeFiles": "{screenshots/**,vasool_app/tests/**,**/__pycache__/**,db.sqlite3}"
+    }
+  }
+}

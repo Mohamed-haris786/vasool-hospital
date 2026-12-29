@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Virtual environments
+myenv/
+.venv/
+venv/
+env/
+
+# Django local artifacts
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+*.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Temporary verification artifacts
+_checks/
+_e2e*
+_server*
+_test*
+_*login*.txt
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

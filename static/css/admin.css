@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Vasool Hospital — Jazzmin admin theme
+   Loaded after AdminLTE + jazzmin main.css via JAZZMIN_SETTINGS.custom_css.
+   Self-hosted fonts only (no Google Fonts requests).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+}
+
+:root,
+[data-bs-theme="light"] {
+  --vs-ink: #0a2e24;
+  --vs-ink-2: #1c4337;
+  --vs-muted: #58746a;
+  --vs-green-950: #03261d;
+  --vs-green-800: #06402f;
+  --vs-green-700: #0b5e45;
+  --vs-green-600: #0c6b4f;
+  --vs-green-500: #16845f;
+  --vs-lime: #c9f08b;
+  --vs-mint: #eaf6ef;
+  --vs-mint-2: #f1f8f4;
+  --vs-cream: #f7faf7;
+  --vs-line: #e1ede6;
+  --vs-danger: #b42318;
+  --vs-warning: #8a5a00;
+  --vs-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--vs-font);
+}
+
+button,
+input,
+select,
+textarea,
+.btn {
+  font-family: var(--vs-font);
+}
+
+/* --------------------------------------------------------------------------
+   Navbar & brand
+   -------------------------------------------------------------------------- */
+
+.app-header.navbar {
+  border-bottom: 1px solid var(--vs-line) !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 30px -24px rgba(3, 38, 29, 0.45);
+}
+
+.app-header .nav-link {
+  color: var(--vs-ink-2);
+  font-weight: 600;
+}
+
+.app-header .nav-link:hover {
+  color: var(--vs-green-700);
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-link .brand-image,
+.brand-link .vs-admin-logo {
+  float: none;
+  width: 36px;
+  height: 36px;
+  max-height: 36px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eef8f2;
+  object-fit: contain;
+  opacity: 1 !important;
+  box-shadow: none;
+}
+
+.brand-link .brand-text {
+  font-family: var(--vs-font);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+
+.app-sidebar .sidebar-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-sidebar .nav-sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.app-sidebar .nav-sidebar .nav-link .nav-icon {
+  font-size: 0.95rem;
+}
+
+.app-sidebar .nav-sidebar .nav-header {
+  color: #8fb3a3;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Content surfaces
+   -------------------------------------------------------------------------- */
+
+.content-wrapper {
+  background: var(--vs-cream);
+}
+
+.card {
+  border: 1px solid var(--vs-line);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -34px rgba(3, 38, 29, 0.4);
+}
+
+.card-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--vs-line);
+  border-radius: 16px 16px 0 0 !important;
+  background: #fff;
+}
+
+.card-header .card-title {
+  color: var(--vs-ink);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.card-body {
+  color: var(--vs-ink-2);
+}
+
+/* Dashboard count cards */
+.info-box {
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--vs-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px -34px rgba(3, 38, 29, 0.4);
+}
+
+.info-box .info-box-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #0c6b4f 0%, #06402f 100%) !important;
+  color: #fff !important;
+  font-size: 1.15rem;
+  box-shadow: none !important;
+}
+
+.info-box .info-box-content {
+  padding: 0 0 0 12px;
+}
+
+.info-box .info-box-text {
+  color: var(--vs-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.info-box .info-box-number {
+  color: var(--vs-ink);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+  margin-bottom: 0;
+  font-size: 0.8rem;
+}
+
+.content-header h1 {
+  color: var(--vs-ink);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* Buttons */
+.btn {
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0c6b4f 0%, #06402f 100%);
+  border-color: #0b5e45;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: linear-gradient(135deg, #16845f 0%, #0b5e45 100%);
+  border-color: #0b5e45;
+}
+
+/* --------------------------------------------------------------------------
+   Changelists & forms
+   -------------------------------------------------------------------------- */
+
+#result_list {
+  margin-bottom: 0;
+  font-size: 0.84rem;
+}
+
+#result_list thead th {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--vs-line);
+  background: var(--vs-cream);
+  color: var(--vs-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#result_list thead th a {
+  color: inherit;
+}
+
+#result_list tbody td,
+#result_list tbody th {
+  padding: 11px 12px;
+  vertical-align: middle;
+}
+
+#result_list tbody tr:hover > * {
+  background: #f8fbf9;
+}
+
+#result_list .action-checkbox-column,
+#result_list .action-checkbox {
+  width: 34px;
+}
+
+.formset .tab-pane,
+fieldset.module {
+  margin-bottom: 18px;
+}
+
+fieldset.module h2 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.form-text,
+.help-block,
+.helptext {
+  color: var(--vs-muted);
+  font-size: 0.78rem;
+}
+
+.related-widget-wrapper .btn {
+  border-radius: 8px;
+}
+
+/* Admin thumbnails */
+.vs-admin-thumb {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--vs-line);
+  border-radius: 10px;
+  background: var(--vs-mint);
+  object-fit: cover;
+  object-position: top center;
+}
+
+.vs-admin-preview {
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--vs-line);
+  border-radius: 16px;
+  background: var(--vs-mint);
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Reason-for-visit cell (AppointmentAdmin.reason_column) */
+.vs-reason {
+  display: inline-block;
+  max-width: 190px;
+  overflow: hidden;
+  color: var(--vs-ink-2);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Status badges (AppointmentAdmin.status_badge) */
+.vs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vs-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vs-status--pending {
+  background: #fff1cc;
+  color: #7a4f00;
+}
+
+.vs-status--completed {
+  background: #d9f2e5;
+  color: #0b5e45;
+}
+
+.vs-status--cancelled {
+  background: #fde7e5;
+  color: var(--vs-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Admin login page (Jazzmin / AdminLTE login.html)
+   -------------------------------------------------------------------------- */
+
+body.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 28px 16px;
+  background:
+    radial-gradient(55% 65% at 8% 0%, rgba(201, 240, 139, 0.35), transparent 60%),
+    radial-gradient(60% 70% at 100% 100%, rgba(22, 132, 95, 0.45), transparent 62%),
+    linear-gradient(155deg, #042f24 0%, #03261d 58%, #053125 100%);
+  background-attachment: fixed;
+}
+
+body.login-page main.login-box {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+body.login-page .login-logo {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+/* Jazzmin 4.4 renders the same logo twice (.logo-light + .logo-dark fallback).
+   This page is always dark, so keep a single copy. */
+body.login-page .login-logo img.logo-dark {
+  display: none;
+}
+
+/* The full lockup has a dark-green wordmark, so it sits on a white plate
+   to stay legible against the dark green backdrop. */
+body.login-page .login-logo img {
+  display: inline-block;
+  width: auto;
+  max-width: 190px;
+  max-height: 112px;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.45);
+}
+
+body.login-page .card {
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 34px 70px -28px rgba(0, 0, 0, 0.65);
+}
+
+body.login-page .login-card-body {
+  padding: 28px 26px 24px;
+}
+
+body.login-page .login-box-msg {
+  margin: 0 0 18px;
+  padding: 0;
+  color: var(--vs-ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  text-align: center;
+}
+
+body.login-page .input-group {
+  margin-bottom: 14px !important;
+}
+
+body.login-page .form-control {
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--vs-line);
+  border-radius: 12px 0 0 12px !important;
+  background: #f8fbf9;
+  color: var(--vs-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+body.login-page .form-control:focus {
+  border-color: var(--vs-green-500);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(22, 132, 95, 0.14);
+}
+
+body.login-page .input-group-text {
+  border: 1px solid var(--vs-line);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  background: #f8fbf9;
+  color: var(--vs-green-700);
+}
+
+body.login-page .btn {
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0b5e45 0%, #06402f 100%);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 16px 28px -18px rgba(6, 64, 47, 0.75);
+}
+
+body.login-page .btn:hover {
+  background: linear-gradient(135deg, #0c6b4f 0%, #0b5e45 100%);
+}
+
+body.login-page .callout {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left-width: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+body.login-page a {
+  color: var(--vs-green-700);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+body.login-page a:hover {
+  text-decoration: underline;
+}

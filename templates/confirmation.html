@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Appointment {{ appointment.confirmation_id }} — Vasool Hospital{% endblock %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/subpage_header.html" with active_page="confirmation" %}
+
+<main id="main" class="page-main confirm-page">
+  <section class="confirm-hero{% if appointment.is_cancelled %} confirm-hero--cancelled{% endif %}">
+    <div class="container confirm-hero__inner">
+      <span class="confirm-seal" aria-hidden="true">
+        {% if appointment.is_cancelled %}
+          <svg class="icon"><use href="#i-x"></use></svg>
+        {% else %}
+          <svg class="icon"><use href="#i-check"></use></svg>
+        {% endif %}
+      </span>
+
+      {% if appointment.is_pending %}
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Appointment confirmed</p>
+        <h1 class="confirm-hero__title">You’re all set, <em>{{ appointment.patient_name }}.</em></h1>
+        <p class="confirm-hero__lead">
+          Your slot is reserved. Please show your confirmation ID at the reception desk when you arrive.
+        </p>
+      {% elif appointment.is_completed %}
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Visit completed</p>
+        <h1 class="confirm-hero__title">Visit <em>completed.</em></h1>
+        <p class="confirm-hero__lead">
+          This appointment is marked as completed. Thank you for visiting Vasool Hospital.
+        </p>
+      {% else %}
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Appointment cancelled</p>
+        <h1 class="confirm-hero__title">This appointment was <em>cancelled.</em></h1>
+        <p class="confirm-hero__lead">
+          The slot has been released. Call the reception desk and we’ll help you find a new time.
+        </p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="confirm-section">
+    <div class="container confirm-layout">
+      <!-- ============================== TICKET ============================== -->
+      <article class="ticket" aria-label="Appointment details">
+        <header class="ticket__top">
+          <div class="ticket__id">
+            <span class="ticket__id-label">Confirmation ID</span>
+            <strong class="ticket__id-value">{{ appointment.confirmation_id }}</strong>
+            <button class="ticket__copy" type="button" id="copyConfirmationId"
+                    data-copy="{{ appointment.confirmation_id }}" aria-label="Copy confirmation ID">
+              <span>Copy ID</span>
+            </button>
+          </div>
+          <div class="ticket__status">
+            <span class="status-pill status-pill--{{ appointment.status|lower }}">
+              {{ appointment.get_status_display }}
+            </span>
+            <small>Booked on {{ appointment.created_at|date:"d M Y, g:i A" }}</small>
+          </div>
+        </header>
+
+        <div class="ticket__body">
+          <div class="ticket__details">
+            <div class="ticket-block">
+              <span class="ticket-block__label"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg> Patient</span>
+              <strong class="ticket-block__value">{{ appointment.patient_name }}</strong>
+              <p class="ticket-block__meta">
+                {{ appointment.patient_age }} yrs · {{ appointment.get_patient_gender_display }}<br>
+                {{ appointment.patient_phone_display }}
+              </p>
+            </div>
+
+            <div class="ticket-block">
+              <span class="ticket-block__label"><svg class="icon" aria-hidden="true"><use href="#i-user-doctor"></use></svg> Doctor</span>
+              <div class="ticket-doc">
+                <img src="{{ appointment.doctor.image_url }}" alt="" width="52" height="52" loading="lazy">
+                <div>
+                  <strong class="ticket-block__value">{{ appointment.doctor.name }}</strong>
+                  <p class="ticket-block__meta">
+                    {{ appointment.doctor.speciality.name }}<br>
+                    {{ appointment.doctor.qualifications }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="ticket-block">
+              <span class="ticket-block__label"><svg class="icon" aria-hidden="true"><use href="#i-calendar-check"></use></svg> Visit</span>
+              <strong class="ticket-block__value">{{ appointment.date|date:"D, d M Y" }}</strong>
+              <p class="ticket-block__meta">
+                {{ appointment.slot_range }}<br>
+                {{ appointment.doctor.speciality.name }} · {{ appointment.doctor.role }}
+              </p>
+            </div>
+
+            <div class="ticket-block ticket-block--wide">
+              <span class="ticket-block__label"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Reason for visit</span>
+              <p class="ticket-block__text">{{ appointment.reason }}</p>
+            </div>
+          </div>
+
+          <aside class="ticket__fee{% if appointment.is_cancelled %} ticket__fee--muted{% endif %}" aria-label="Consultation fee">
+            <span class="ticket__fee-label">Consultation fee</span>
+            <strong class="ticket__fee-value">{{ appointment.fee_display }}</strong>
+            <span class="ticket__fee-note">
+              {% if appointment.is_cancelled %}
+                No fee is due for a cancelled appointment.
+              {% elif appointment.is_completed %}
+                Consultation fee for this completed visit.
+              {% else %}
+                Pay at the reception desk during your visit.
+              {% endif %}
+            </span>
+            <span class="ticket__fee-rule" aria-hidden="true"></span>
+            <span class="ticket__fee-caption">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              Shown only after booking
+            </span>
+          </aside>
+        </div>
+      </article>
+
+      <!-- ============================== NEXT STEPS & ACTIONS ============================== -->
+      <div class="confirm-actions">
+        <button class="btn btn--primary" type="button" id="printConfirmation">
+          <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+          Print / save confirmation
+        </button>
+        <a class="btn btn--ghost" href="{% url 'vasool_app:book' %}">
+          Book another appointment
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        <a class="btn btn--ghost" href="{% url 'vasool_app:home' %}">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          Back to home
+        </a>
+      </div>
+
+      <div class="confirm-info">
+        {% if appointment.is_pending %}
+          <div class="aside-card">
+            <h2 class="aside-card__title">What to do next</h2>
+            <ol class="steps-list">
+              <li>
+                <span class="steps-list__num">1</span>
+                <div><strong>Arrive 10 minutes early</strong><small>Bring a valid photo ID and any previous prescriptions or reports.</small></div>
+              </li>
+              <li>
+                <span class="steps-list__num">2</span>
+                <div><strong>Show this confirmation ID</strong><small>Quote <strong>{{ appointment.confirmation_id }}</strong> at the reception desk.</small></div>
+              </li>
+              <li>
+                <span class="steps-list__num">3</span>
+                <div>
+                  <strong>Pay the consultation fee at the desk</strong>
+                  <small>{{ appointment.fee_display }} for this visit. Card, UPI and cash accepted.</small>
+                </div>
+              </li>
+            </ol>
+          </div>
+        {% endif %}
+
+        <div class="aside-card aside-card--help confirm-help">
+          {% if appointment.is_cancelled %}
+            <h2 class="aside-card__title">Want to book a new time?</h2>
+            <p class="aside-card__text">
+              This slot has been released. Call the reception desk and we’ll help you find
+              another time, or <a href="{% url 'vasool_app:book' %}">book online</a> whenever you’re ready.
+            </p>
+          {% elif appointment.is_completed %}
+            <h2 class="aside-card__title">Need another appointment?</h2>
+            <p class="aside-card__text">
+              Thank you for visiting Vasool Hospital. For a follow-up, call the reception desk
+              or <a href="{% url 'vasool_app:book' %}">book online</a> anytime.
+            </p>
+          {% else %}
+            <h2 class="aside-card__title">Need to reschedule or cancel?</h2>
+            <p class="aside-card__text">
+              Call the reception desk with your confirmation ID
+              <strong>{{ appointment.confirmation_id }}</strong> and our team will help you.
+            </p>
+          {% endif %}
+          <a class="aside-card__call" href="tel:+919876543210">
+            <span class="header__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+            <span><small>Reception &amp; emergency · 24×7</small><strong>+91 98765 43210</strong></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+{% include "partials/subpage_footer.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script>
+    (() => {
+      const printBtn = document.getElementById('printConfirmation');
+      if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+      const copyBtn = document.getElementById('copyConfirmationId');
+      if (!copyBtn) return;
+      const label = copyBtn.querySelector('span');
+      copyBtn.addEventListener('click', async () => {
+        const value = copyBtn.dataset.copy || '';
+        try {
+          await navigator.clipboard.writeText(value);
+          copyBtn.classList.add('is-copied');
+          if (label) label.textContent = 'Copied!';
+          window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            if (label) label.textContent = 'Copy ID';
+          }, 2000);
+        } catch (error) {
+          window.prompt('Confirmation ID', value);
+        }
+      });
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% load static %}
+<!-- ============================== TOP BAR ============================== -->
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__note">
+      <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+      NABH Accredited <span class="topbar__sep">·</span> Multi-Speciality Hospital
+    </p>
+    <div class="topbar__meta">
+      <span class="topbar__hours">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        OPD: Mon – Sat · 8:00 AM – 9:00 PM
+      </span>
+      <a class="topbar__emergency" href="tel:+919876543210">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        24×7 Emergency: +91 98765 43210
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== HEADER ============================== -->
+<header class="site-header" id="siteHeader">
+  <div class="container header__inner">
+    <a class="brand" href="{% url 'vasool_app:home' %}" aria-label="Vasool Hospital — home">
+      <img class="brand__mark" src="{% static 'images/logo-mark.png' %}" alt="" width="52" height="52">
+      <span class="brand__text">
+        <span class="brand__name">Vasool</span>
+        <span class="brand__sub">Multi-Speciality Hospital</span>
+      </span>
+    </a>
+
+    <nav class="main-nav main-nav--sub" id="primaryNav" aria-label="Primary navigation">
+      <a class="nav-link" href="{% url 'vasool_app:home' %}">Home</a>
+      <a class="nav-link" href="{% url 'vasool_app:home' %}#specialties">Specialities</a>
+      <a class="nav-link" href="{% url 'vasool_app:home' %}#doctors">Doctors</a>
+      <a class="nav-link{% if active_page == 'book' %} is-active{% endif %}" href="{% url 'vasool_app:book' %}"{% if active_page == 'book' %} aria-current="page"{% endif %}>Book appointment</a>
+      <a class="nav-link{% if active_page == 'reception' %} is-active{% endif %}" href="{% url 'vasool_app:reception' %}"{% if active_page == 'reception' %} aria-current="page"{% endif %}>Reception desk</a>
+      <div class="main-nav__mobile">
+        <a class="main-nav__call" href="tel:+919876543210">
+          <span class="main-nav__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+          <span><small>Emergency · 24×7</small><strong>+91 98765 43210</strong></span>
+        </a>
+        {% if active_page != 'book' %}
+          <a class="btn btn--primary" href="{% url 'vasool_app:book' %}">
+            Book an appointment <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </a>
+        {% endif %}
+        <p class="main-nav__hours"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> OPD: Mon – Sat, 8:00 AM – 9:00 PM</p>
+      </div>
+    </nav>
+
+    <div class="header__actions">
+      <a class="header__call" href="tel:+919876543210" aria-label="Emergency — call +91 98765 43210">
+        <span class="header__call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+        <span class="header__call-text">
+          <small>Emergency</small>
+          <strong>+91 98765 43210</strong>
+        </span>
+      </a>
+      {% if active_page != 'book' %}
+        <a class="btn btn--primary btn--sm header__book" href="{% url 'vasool_app:book' %}">
+          <span class="header__book-long">Book appointment</span>
+          <span class="header__book-short">Book</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+      {% endif %}
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-controls="primaryNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" aria-hidden="true"></div>

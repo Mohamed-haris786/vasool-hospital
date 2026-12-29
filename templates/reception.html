@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reception desk — Vasool Hospital{% endblock %}
+{% block meta_description %}Staff-only reception desk for Vasool Hospital appointments.{% endblock %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "partials/subpage_header.html" with active_page="reception" %}
+
+<main id="main" class="page-main desk-page">
+  <!-- ============================== DESK HEAD ============================== -->
+  <section class="desk-hero">
+    <div class="container desk-hero__inner">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="{% url 'vasool_app:home' %}">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Reception desk</span>
+        </nav>
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span> Staff workspace</p>
+        <h1 class="page-hero__title">Reception desk, <em>under control.</em></h1>
+        <p class="page-hero__lead">
+          Every online booking lands here instantly. Mark a visit as complete once the
+          patient is seen, or cancel it to release the slot for other patients.
+        </p>
+      </div>
+
+      <div class="desk-user">
+        <div class="desk-user__who">
+          <span class="desk-user__avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
+          <div>
+            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+            <small>Signed in as staff · {{ today|date:"D, d M Y" }}</small>
+          </div>
+        </div>
+        <div class="desk-user__actions">
+          <a class="btn-mini btn-mini--link" href="{% url 'admin:index' %}">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+            Admin
+          </a>
+          <a class="btn-mini btn-mini--link" href="{% url 'vasool_app:book' %}" target="_blank" rel="noopener">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            New booking
+          </a>
+          <form method="post" action="{% url 'vasool_app:reception_logout' %}">
+            {% csrf_token %}
+            <button class="btn-mini btn-mini--logout" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+              Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="desk-section">
+    <div class="container">
+      <!-- ============================== FLASH MESSAGES ============================== -->
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for message in messages %}
+            <div class="flash flash--{{ message.tags|default:'info' }}" role="status">
+              <svg class="icon" aria-hidden="true">
+                <use href="{% if message.tags == 'success' %}#i-check-circle{% elif message.tags == 'error' %}#i-alert{% else %}#i-info{% endif %}"></use>
+              </svg>
+              <p>{{ message }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- ============================== STATS ============================== -->
+      <div class="stat-grid" aria-label="Appointment overview">
+        <div class="stat-card stat-card--primary">
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+          <div>
+            <strong class="stat-card__num">{{ counts.pending }}</strong>
+            <span class="stat-card__label">Pending</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar-check"></use></svg></span>
+          <div>
+            <strong class="stat-card__num">{{ counts.today }}</strong>
+            <span class="stat-card__label">Visits today</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg></span>
+          <div>
+            <strong class="stat-card__num">{{ counts.completed }}</strong>
+            <span class="stat-card__label">Completed</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></span>
+          <div>
+            <strong class="stat-card__num">{{ counts.cancelled }}</strong>
+            <span class="stat-card__label">Cancelled</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg></span>
+          <div>
+            <strong class="stat-card__num">{{ counts.total }}</strong>
+            <span class="stat-card__label">All bookings</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== DESK PANEL ============================== -->
+      <div class="desk-panel">
+        <div class="desk-panel__head">
+          <div>
+            <h2 class="desk-panel__title">Appointments</h2>
+            <p class="desk-panel__sub">
+              {% if page_obj.paginator.count %}
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} appointment{{ page_obj.paginator.count|pluralize }} · pending visits first
+              {% else %}
+                No appointments to show
+              {% endif %}
+            </p>
+          </div>
+          <div class="desk-tabs" role="tablist" aria-label="Filter by status">
+            {% for tab in tabs %}
+              <a class="desk-tab{% if tab.active %} is-active{% endif %}" href="{{ tab.url }}"
+                 role="tab" aria-selected="{% if tab.active %}true{% else %}false{% endif %}">
+                {{ tab.label }} <span>{{ tab.count }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <form class="desk-filters" method="get" action="{% url 'vasool_app:reception' %}" role="search">
+          {% if status_key != 'all' %}<input type="hidden" name="status" value="{{ status_key }}">{% endif %}
+          <div class="field desk-filters__search">
+            <label class="field__label" for="deskQuery">Search</label>
+            <div class="input-shell">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input type="search" id="deskQuery" name="q" value="{{ query }}"
+                     placeholder="ID, patient, phone or doctor" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="deskDate">Visit date</label>
+            <div class="input-shell">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+              <input type="date" id="deskDate" name="date" value="{{ selected_date_value }}">
+            </div>
+          </div>
+          <div class="desk-filters__actions">
+            <button class="btn btn--primary btn--sm" type="submit">Apply filters</button>
+            {% if has_filters %}
+              <a class="btn btn--ghost btn--sm" href="{% url 'vasool_app:reception' %}">Clear</a>
+            {% endif %}
+          </div>
+        </form>
+
+        {% if appointments %}
+          <div class="table-wrap">
+            <table class="desk-table">
+              <caption class="visually-hidden">Appointments list</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Confirmation ID</th>
+                  <th scope="col">Patient</th>
+                  <th scope="col">Doctor</th>
+                  <th scope="col">Visit</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Fee</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for appointment in appointments %}
+                  <tr class="desk-row desk-row--{{ appointment.status|lower }}">
+                    <td data-label="Confirmation ID">
+                      <span class="mono-id">{{ appointment.confirmation_id }}</span>
+                    </td>
+                    <td data-label="Patient">
+                      <strong class="cell-main">{{ appointment.patient_name }}</strong>
+                      <small class="cell-sub">{{ appointment.patient_age }} yrs · {{ appointment.get_patient_gender_display }}</small>
+                      <small class="cell-sub cell-sub--mono">{{ appointment.patient_phone }}</small>
+                    </td>
+                    <td data-label="Doctor">
+                      <strong class="cell-main">{{ appointment.doctor.name }}</strong>
+                      <small class="cell-sub">{{ appointment.doctor.speciality.name }}</small>
+                    </td>
+                    <td data-label="Visit">
+                      <strong class="cell-main">{{ appointment.date|date:"D, d M Y" }}</strong>
+                      <small class="cell-sub">{{ appointment.slot_range }}</small>
+                    </td>
+                    <td data-label="Reason">
+                      <p class="reason-text" title="{{ appointment.reason }}">{{ appointment.reason }}</p>
+                    </td>
+                    <td data-label="Fee">
+                      <span class="cell-fee">{{ appointment.fee_display }}</span>
+                    </td>
+                    <td data-label="Status">
+                      <span class="status-pill status-pill--{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span>
+                    </td>
+                    <td data-label="Actions">
+                      {% if appointment.is_pending %}
+                        <div class="row-actions">
+                          <form method="post" action="{% url 'vasool_app:reception_action' appointment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="complete">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn-mini btn-mini--complete" type="submit">
+                              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                              Complete
+                            </button>
+                          </form>
+                          <form method="post" action="{% url 'vasool_app:reception_action' appointment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="cancel">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn-mini btn-mini--cancel" type="submit">
+                              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+                              Cancel
+                            </button>
+                          </form>
+                        </div>
+                      {% else %}
+                        <span class="row-done">No action needed</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          {% if page_obj.has_other_pages %}
+            <nav class="pager" aria-label="Appointment pages">
+              {% if page_obj.has_previous %}
+                <a class="pager__btn" href="{% querystring page=page_obj.previous_page_number %}">
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                  Previous
+                </a>
+              {% else %}
+                <span class="pager__btn is-disabled" aria-disabled="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+                  Previous
+                </span>
+              {% endif %}
+              <span class="pager__status">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+              {% if page_obj.has_next %}
+                <a class="pager__btn" href="{% querystring page=page_obj.next_page_number %}">
+                  Next
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </a>
+              {% else %}
+                <span class="pager__btn is-disabled" aria-disabled="true">
+                  Next
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </span>
+              {% endif %}
+            </nav>
+          {% endif %}
+        {% else %}
+          <div class="desk-empty">
+            <span class="desk-empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg></span>
+            {% if has_filters %}
+              <h3>No appointments match these filters</h3>
+              <p>Try a different search term or date, or clear the filters to see every appointment.</p>
+              <a class="btn btn--primary btn--sm" href="{% url 'vasool_app:reception' %}">Clear filters</a>
+            {% else %}
+              <h3>No appointments booked yet</h3>
+              <p>As soon as a patient books online, the appointment will appear here for you to manage.</p>
+              <a class="btn btn--primary btn--sm" href="{% url 'vasool_app:book' %}">Open the booking form</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <p class="desk-footnote">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        Completing a visit keeps its slot occupied. Cancelling frees the slot so another patient can book it again.
+      </p>
+    </div>
+  </section>
+</main>
+
+{% include "partials/subpage_footer.html" %}
+{% endblock %}
